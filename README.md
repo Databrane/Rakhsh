@@ -8,10 +8,6 @@
 [![SQLite](https://img.shields.io/badge/Database-SQLite_WAL-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://sqlite.org)
 [![Whisper](https://img.shields.io/badge/ASR-Faster_Whisper-412991?style=for-the-badge)](https://github.com)
 [![License](https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge)](https://opensource.org)
-[![Ollama](https://shields.io)](https://ollama.com)
-[![SQLite](https://shields.io)](https://sqlite.org)
-[![Whisper](https://shields.io)](https://github.com)
-[![License](https://shields.io)](LICENSE)
 
 **Rakhsh** is an open-source, privacy-first desktop productivity & focus assistant inspired by *Rakhsh*—the vigilant mythological steed from the Persian epic *Shahnameh*. It combines OS-level activity & hardware-idle monitoring, multi-model local LLMs via **Ollama**, behavioral psychology, offline speech-to-task extraction, and RPG pet evolution to eliminate procrastination.
 
