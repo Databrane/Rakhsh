@@ -1,0 +1,76 @@
+{
+  "app_name": "Rakhsh",
+  "active_profile": "programmer",
+  "profiles": {
+    "programmer": {
+      "label": "برنامه‌نویس و هوش مصنوعی",
+      "goal": "تسلط بر پایتون، الگوریتم‌ها و یادگیری ماشین",
+      "daily_target_minutes": 240,
+      "allowed_apps": [
+        "code.exe",
+        "pycharm64.exe",
+        "windowsterminal.exe",
+        "wsl.exe",
+        "obsidian.exe",
+        "notion.exe",
+        "sumatrapdf.exe",
+        "acrobat.exe",
+        "spotplayer.exe",
+        "potplayermini64.exe"
+      ]
+    },
+    "language_learner": {
+      "label": "زبان‌آموز حرفه‌ای",
+      "goal": "رسیدن به سطح پیشرفته زبان انگلیسی و مکالمه روان",
+      "daily_target_minutes": 180,
+      "allowed_apps": [
+        "anki.exe",
+        "obsidian.exe",
+        "notion.exe",
+        "sumatrapdf.exe",
+        "acrobat.exe",
+        "potplayermini64.exe",
+        "vlc.exe"
+      ]
+    }
+  },
+  "system": {
+    "idle_timeout_seconds": 60,
+    "checkin_interval_minutes": 45,
+    "rest_agreement_minutes": 60
+  },
+  "ollama": {
+    "base_url": "http://localhost:11434",
+    "fast_model": "qwen2.5-coder:7b",
+    "coach_model": "gemma3:12b",
+    "embed_model": "nomic-embed-text:latest"
+  },
+  "browsers": [
+    "chrome.exe",
+    "msedge.exe",
+    "firefox.exe",
+    "brave.exe",
+    "opera.exe"
+  ],
+  "distraction_keywords": [
+    "instagram",
+    "telegram",
+    "twitter",
+    "x.com",
+    "twitch",
+    "netflix",
+    "aparat",
+    "digikala",
+    "tiktok",
+    "reddit",
+    "varzesh3",
+    "filimo"
+  ],
+  "blocked_games": [
+    "cs2.exe",
+    "valorant.exe",
+    "dota2.exe",
+    "gta5.exe",
+    "pubg.exe"
+  ]
+}

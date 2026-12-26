@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>رخش | سیستم‌عامل هوشمند تمرکز و مربی AI</title>
+<style>
+  :root { --bg: #070b14; --card: rgba(17, 25, 40, 0.94); --border: rgba(255,255,255,0.12); --accent: #38bdf8; --text: #f8fafc; --muted: #94a3b8; --danger: #ef4444; --success: #10b981; }
+  [data-theme="gold"] { --bg: #14100c; --card: rgba(34, 26, 20, 0.94); --accent: #f59e0b; }
+  [data-theme="forest"] { --bg: #051812; --card: rgba(12, 36, 28, 0.94); --accent: #34d399; }
+  * { box-sizing: border-box; font-family: Tahoma, Segoe UI, sans-serif; }
+  body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
+  .wrap { max-width: 1380px; margin: 0 auto; }
+  .glass { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; margin-bottom: 18px; }
+  .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px; }
+  .tabs { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .tab-btn { background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border); padding: 10px 18px; border-radius: 12px; cursor: pointer; }
+  .tab-btn.active { background: var(--accent); color: #050a14; font-weight: bold; }
+  .grid { display: grid; grid-template-columns: 360px 1fr; gap: 20px; }
+  @media(max-width: 960px){ .grid { grid-template-columns: 1fr; } }
+  button { background: var(--accent); color: #050a14; border: none; padding: 10px 16px; border-radius: 12px; font-weight: bold; cursor: pointer; }
+  button:hover { opacity: 0.9; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-ghost { background: rgba(255,255,255,0.08); color: var(--text); }
+  input, select, textarea { width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 12px; margin-bottom: 10px; }
+  .bar { height: 10px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; margin: 6px 0 14px; }
+  .bar-fill { height: 100%; background: var(--accent); transition: 0.4s; }
+  .overlay { position: fixed; inset: 0; background: rgba(5, 8, 18, 0.96); z-index: 9999; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 30px; text-align: center; }
+  .overlay.active { display: flex; }
+  .dialog-box { max-width: 680px; width: 100%; background: #111827; border: 1px solid var(--accent); border-radius: 24px; padding: 30px; }
+  .chart-bars { display: flex; align-items: flex-end; gap: 12px; height: 160px; padding-top: 20px; }
+  .chart-col { flex: 1; text-align: center; }
+  .chart-stick { background: var(--accent); border-radius: 8px 8px 0 0; min-height: 8px; transition: 0.4s; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.08); padding: 5px 12px; border-radius: 99px; margin: 4px; font-size: 13px; }
+  .task-row { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.04); padding: 12px 15px; border-radius: 14px; margin-bottom: 8px; }
+  a.src-link { color: var(--accent); text-decoration: none; font-size: 12px; margin-right: 8px; }
+</style>
+</head>
+<body>
+
+<div id="checkinModal" class="overlay">
+  <div class="dialog-box">
+    <div style="font-size:56px;">⏱️🐎</div>
+    <h2>چک‌پوینت تأیید مطالعه واقعی</h2>
+    <p style="color:var(--muted); line-height:1.8;">یک چرخه تمرکز گذشت! صادقانه بگو: آیا واقعاً در حال مطالعه و یادگیری بودی یا فقط سیستم روشن بود؟</p>
+    <div style="display:flex; gap:12px; justify-content:center; margin-top:20px;">
+      <button onclick="answerCheckin(true)">بله، پای کار بودم (+50 XP)</button>
+      <button class="btn-danger" onclick="answerCheckin(false)">نه، الان نمی‌خواهم بخوانم</button>
+    </div>
+  </div>
+</div>
+
+<div id="interrogationScreen" class="overlay">
+  <div class="dialog-box">
+    <div style="font-size:64px;">🔥⚖️</div>
+    <h2 style="color:var(--danger);">جلسه بازجویی و بیدارباش رخش (مرحله <span id="intStep">1</span> از 3)</h2>
+    <p id="intQuestion" style="font-size:17px; line-height:1.9; background:rgba(0,0,0,0.4); padding:18px; border-radius:14px;"></p>
+    <div id="intInputArea">
+      <textarea id="intReply" rows="3" placeholder="دلیلت را بنویس... چرا می‌خواهی الان برنامه را رها کنی؟"></textarea>
+      <div style="display:flex; gap:12px; justify-content:center;">
+        <button class="btn-danger" onclick="sendInterrogationReply()">ثبت پاسخ و ادامه</button>
+        <button onclick="closeInterrogation()">پشیمان شدم، برمی‌گردم سر مطالعه</button>
+      </div>
+    </div>
+    <div id="intFinishArea" style="display:none; margin-top:15px;">
+      <button onclick="closeInterrogation()">متوجه شدم (ادامه)</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="glass topbar">
+    <div>
+      <h2 style="margin:0;">🐎 رخش (Rakhsh OS)</h2>
+      <small id="headerDates" style="color:var(--accent); font-size:13px;">در حال بارگذاری تاریخ...</small>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <span id="liveBadge" style="font-size:13px; color:var(--success);">● در حال اتصال...</span>
+      <button class="btn-ghost" onclick="triggerTestCheckin()">تست بازجویی و چک‌پوینت</button>
+      <select id="profSelect" onchange="switchProfile()" style="width:auto; margin:0;"></select>
+      <select onchange="document.body.setAttribute('data-theme', this.value)" style="width:auto; margin:0;">
+        <option value="default">تم کیهانی</option>
+        <option value="gold">تم شاهنامه طلایی</option>
+        <option value="forest">تم جنگل زمردین</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('mainTab', this)">📊 داشبورد و پلنر هوشمند</button>
+    <button class="tab-btn" onclick="showTab('mediaTab', this)">🎙️ تبدیل صدا/فیلم به تسک و نمودارها</button>
+    <button class="tab-btn" onclick="showTab('settingsTab', this)">⚙️ مدیریت برنامه‌ها و پروفایل</button>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="glass" style="text-align:center;">
+        <div id="petBadge" style="font-size:64px;">🐴</div>
+        <h3 style="margin:8px 0;">رخش • سطح <span id="petLevel">1</span></h3>
+        <div id="petStage" style="color:var(--accent); font-size:13px; margin-bottom:15px;">رخشِ کره</div>
+        <div style="text-align:right; font-size:13px;">سلامت (<span id="petHealth">100</span>%)</div>
+        <div class="bar"><div id="healthBar" class="bar-fill" style="width:100%; background:var(--success);"></div></div>
+        <div style="text-align:right; font-size:13px;">تجربه مطالعه (XP: <span id="petXp">0</span>)</div>
+        <div class="bar"><div id="xpBar" class="bar-fill" style="width:10%;"></div></div>
+        <p style="font-size:14px;">⏱ مطالعه امروز: <strong id="studyMin">0</strong> دقیقه</p>
+        <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-top:10px;">
+          <button class="btn-ghost" onclick="buyItem('golden_apple')">🍎 سیب طلایی (300 XP)</button>
+          <button class="btn-ghost" onclick="buyItem('steel_armor')">🛡️ زین پولادین (900 XP)</button>
+        </div>
+      </div>
+
+      <div class="glass">
+        <h4 style="margin-top:0;">⏳ ماشین زمان (شمسی و میلادی)</h4>
+        <div style="display:flex; gap:8px;">
+          <input id="offsetDays" type="number" value="45" oninput="calcTimeMachine()" style="margin:0;">
+          <button onclick="calcTimeMachine()">محاسبه</button>
+        </div>
+        <div id="timeMachineOut" style="margin-top:12px; font-size:13px; line-height:1.8; background:rgba(0,0,0,0.25); padding:12px; border-radius:12px;"></div>
+      </div>
+    </div>
+
+    <div>
+      <div id="mainTab" class="tab-panel">
+        <div class="glass">
+          <h3 style="margin-top:0;">🤖 پلنر خودکار تعاملی + بازخواست کارفرمایی</h3>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+            <select id="autoScope" style="width:150px; margin:0;">
+              <option value="daily">برنامه روزانه</option>
+              <option value="weekly">برنامه هفتگی</option>
+              <option value="yearly">برنامه سالانه</option>
+            </select>
+            <button onclick="generateAutoPlan('')">✨ تولید خودکار برنامه با AI</button>
+            <button class="btn-danger" onclick="runBossAudit()">👔 ممیزی کارفرمایی ددلاین‌ها</button>
+            <button class="btn-ghost" onclick="runNightlyVerdict()">⚖️ دادگاه و دیس آخر شب</button>
+          </div>
+          <div id="draftBox" style="display:none; background:rgba(56,189,248,0.08); border:1px solid var(--accent); padding:15px; border-radius:14px; margin-bottom:15px;">
+            <strong>پیش‌نویس برنامه پیشنهادی رخش:</strong>
+            <div id="draftItems" style="margin:10px 0;"></div>
+            <input id="planFeedback" placeholder="اگر چیزی کم دارد بنویس تا اصلاح کنم (مثلاً: تمرین عملی بیشتر اضافه کن)...">
+            <div style="display:flex; gap:10px;">
+              <button onclick="approveAutoPlan()">✅ عالیه، تأیید و ثبت در پلنر</button>
+              <button class="btn-ghost" onclick="generateAutoPlan(document.getElementById('planFeedback').value)">🔄 اصلاح طبق نظر من</button>
+            </div>
+          </div>
+          <div id="aiFeedbackBox" style="display:none; background:rgba(0,0,0,0.35); border-right:4px solid var(--accent); padding:14px; border-radius:10px; margin-bottom:15px; line-height:1.8; white-space:pre-wrap;"></div>
+
+          <h4>افزودن دستی تسک + لینک منبع</h4>
+          <div style="display:grid; grid-template-columns: 2fr 1.5fr 110px 90px auto; gap:8px; margin-bottom:15px;">
+            <input id="tTitle" placeholder="عنوان تسک..." style="margin:0;">
+            <input id="tLink" placeholder="لینک دوره/مقاله (اختیاری)..." style="margin:0;">
+            <select id="tScope" style="margin:0;"><option value="daily">روزانه</option><option value="weekly">هفتگی</option><option value="yearly">سالانه</option></select>
+            <input id="tDays" type="number" value="1" title="مهلت به روز" style="margin:0;">
+            <button onclick="addManualTask()">افزودن</button>
+          </div>
+          <div id="tasksContainer"></div>
+        </div>
+      </div>
+
+      <div id="mediaTab" class="tab-panel" style="display:none;">
+        <div class="glass">
+          <h3 style="margin-top:0;">📈 نمودار مطالعه واقعی ۷ روز گذشته</h3>
+          <div id="weeklyChart" class="chart-bars"></div>
+        </div>
+        <div class="glass">
+          <h3 style="margin-top:0;">🎬 تبدیل فایل صوتی/ویدیویی مصاحبه یا فیلم به تسک</h3>
+          <div style="border:2px dashed var(--accent); border-radius:16px; padding:25px; text-align:center; cursor:pointer;" onclick="document.getElementById('mediaUpload').click()">
+            <p style="margin:0; font-weight:bold;">📁 برای انتخاب فایل صوتی یا ویدیویی کلیک کنید (MP4, MP3, WAV, MKV)</p>
+            <input type="file" id="mediaUpload" accept="audio/*,video/*" style="display:none;" onchange="uploadMediaFile(this.files[0])">
+          </div>
+          <div id="mediaStatus" style="margin-top:12px; color:var(--accent);"></div>
+          <pre id="transcriptOut" style="display:none; background:rgba(0,0,0,0.35); padding:12px; border-radius:12px; white-space:pre-wrap; margin-top:10px; font-size:13px;"></pre>
+        </div>
+      </div>
+
+      <div id="settingsTab" class="tab-panel" style="display:none;">
+        <div class="glass">
+          <h3 style="margin-top:0;">👤 ساخت پروفایل و تیپ شخصیتی جدید</h3>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+            <input id="pKey" placeholder="شناسه انگلیسی (مثلا: math_olympiad)">
+            <input id="pLabel" placeholder="نام نمایشی پروفایل">
+            <input id="pGoal" placeholder="هدف اصلی این پروفایل">
+            <select id="pPers">
+              <option value="strict_boss">تیپ: کارفرمای سخت‌گیر</option>
+              <option value="stoic_philosopher">تیپ: فیلسوف رواقی</option>
+              <option value="roast_friend">تیپ: رفیق دیس‌کننده</option>
+              <option value="psychologist">تیپ: روانشناس رفتاری</option>
+            </select>
+          </div>
+          <button onclick="createProfile()">ذخیره و فعال‌سازی پروفایل</button>
+        </div>
+
+        <div class="glass">
+          <h3 style="margin-top:0;">🛡️ مدیریت برنامه‌های مجاز، سایت‌های حواس‌پرت‌کن و بازی‌ها</h3>
+          <div style="display:flex; gap:10px; margin-bottom:12px;">
+            <select id="listType" style="width:200px; margin:0;">
+              <option value="allowed_apps">برنامه‌های مجاز مطالعه</option>
+              <option value="distraction_keywords">سایت‌های حواس‌پرت‌کن</option>
+              <option value="blocked_games">بازی‌های ممنوعه</option>
+            </select>
+            <input id="listItem" placeholder="مثلاً: pycharm64.exe یا youtube" style="margin:0;">
+            <button onclick="modifyList('add')">افزودن</button>
+          </div>
+          <div id="listsPreview"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+window.onerror = function(msg, url, line) {
+  var el = document.getElementById("headerDates");
+  if (el) el.innerText = "JS Error line " + line + ": " + msg;
+};
+
+function showTab(id, btn) {
+  document.querySelectorAll(".tab-panel").forEach(function(p) { p.style.display = "none"; });
+  document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.remove("active"); });
+  document.getElementById(id).style.display = "block";
+  btn.classList.add("active");
+}
+
+function safeFaDate(dateObj, withYear) {
+  try {
+    var opts = withYear
+      ? { weekday: "long", year: "numeric", month: "long", day: "numeric" }
+      : { month: "short", day: "numeric" };
+    return new Intl.DateTimeFormat("fa-IR-u-ca-persian", opts).format(dateObj);
+  } catch (e) {
+    return dateObj.toLocaleDateString("fa-IR");
+  }
+}
+
+function toDualDate(dateObj) {
+  var fa = safeFaDate(dateObj, true);
+  var en = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "short", day: "numeric" }).format(dateObj);
+  return fa + "  |  " + en;
+}
+
+function calcTimeMachine() {
+  var days = parseInt(document.getElementById("offsetDays").value || "0", 10);
+  var target = new Date();
+  target.setDate(target.getDate() + days);
+  var fa = safeFaDate(target, true);
+  var en = new Intl.DateTimeFormat("en-US", { weekday: "short", year: "numeric", month: "long", day: "numeric" }).format(target);
+  document.getElementById("timeMachineOut").innerHTML =
+    "<strong>" + days + " روز دیگر:</strong><br>🇮🇷 " + fa + "<br>🌍 " + en;
+}
+
+async function refreshState() {
+  document.getElementById("headerDates").innerText = toDualDate(new Date());
+  try {
+    var res = await fetch("/api/state");
+    if (!res.ok) {
+      document.getElementById("liveBadge").innerText = "● خطای سرور: " + res.status;
+      return;
+    }
+    var d = await res.json();
+
+    document.getElementById("liveBadge").innerText = "● " + (d.live_status || "پایش فعال");
+    document.getElementById("studyMin").innerText = (d.summary && d.summary.study_minutes) || 0;
+    document.getElementById("petLevel").innerText = (d.pet && d.pet.level) || 1;
+    document.getElementById("petBadge").innerText = (d.pet && d.pet.stage_badge) || "🐴";
+    document.getElementById("petStage").innerText = (d.pet && d.pet.stage_title) || "رخشِ کره";
+    document.getElementById("petHealth").innerText = (d.pet && d.pet.health) || 100;
+    document.getElementById("petXp").innerText = (d.pet && d.pet.xp) || 0;
+    document.getElementById("healthBar").style.width = ((d.pet && d.pet.health) || 100) + "%";
+    document.getElementById("xpBar").style.width = ((((d.pet && d.pet.xp) || 0) % 3600) / 36) + "%";
+
+    document.getElementById("checkinModal").classList.toggle("active", Boolean(d.checkin_due));
+    document.getElementById("interrogationScreen").classList.toggle("active", Boolean(d.interrogation_active));
+    if (d.interrogation_active && d.interrogation_data) {
+      document.getElementById("intStep").innerText = d.interrogation_data.step || 1;
+      document.getElementById("intQuestion").innerText = d.interrogation_data.question || "";
+      document.getElementById("intInputArea").style.display = d.interrogation_data.finished ? "none" : "block";
+      document.getElementById("intFinishArea").style.display = d.interrogation_data.finished ? "block" : "none";
+    }
+
+    var sel = document.getElementById("profSelect");
+    if (sel.options.length === 0 && d.config && d.config.profiles) {
+      Object.keys(d.config.profiles).forEach(function(k) {
+        var v = d.config.profiles[k];
+        var opt = new Option(v.label, k, false, k === d.config.active_profile);
+        sel.add(opt);
+      });
+    }
+
+    document.getElementById("tasksContainer").innerHTML = (d.tasks || []).map(function(t) {
+      var parts = (t.title || "").split(" | ");
+      var linkHtml = parts[1] ? '<a class="src-link" href="' + parts[1] + '" target="_blank">🔗 باز کردن لینک منبع</a>' : "";
+      var faDl = t.deadline;
+      try {
+        var dt = new Date(t.deadline + "T12:00:00");
+        if (!isNaN(dt)) faDl = safeFaDate(dt, false);
+      } catch (e) {}
+      var btn = t.status !== "completed" ? '<button onclick="completeTask(' + t.id + ')">انجام شد ✓</button>' : "✅";
+      return '<div class="task-row"><div><strong>[' + t.scope + ']</strong> ' + parts[0] + ' ' + linkHtml + ' <small style="color:var(--muted);">(ددلاین: ' + faDl + ' / ' + t.deadline + ')</small></div>' + btn + '</div>';
+    }).join("");
+
+    document.getElementById("weeklyChart").innerHTML = (d.weekly_chart || []).map(function(c) {
+      return '<div class="chart-col"><div class="chart-stick" style="height:' + Math.max(8, c.target_pct) + 'px;" title="' + c.minutes + ' دقیقه"></div><small style="font-size:11px; color:var(--muted);">' + c.date.slice(5) + '<br>' + c.minutes + 'm</small></div>';
+    }).join("");
+
+    var activeProf = (d.config && d.config.profiles && d.config.profiles[d.config.active_profile]) || {};
+    var appsHtml = (activeProf.allowed_apps || []).map(function(x) {
+      return '<span class="chip">' + x + ' <b style="cursor:pointer;color:var(--danger);" onclick="modifyList(\'remove\',\'allowed_apps\',\'' + x + '\')">×</b></span>';
+    }).join("");
+    var distHtml = ((d.config && d.config.distraction_keywords) || []).map(function(x) {
+      return '<span class="chip">' + x + ' <b style="cursor:pointer;color:var(--danger);" onclick="modifyList(\'remove\',\'distraction_keywords\',\'' + x + '\')">×</b></span>';
+    }).join("");
+    document.getElementById("listsPreview").innerHTML = '<div><strong>برنامه‌های مجاز:</strong> ' + appsHtml + '</div><div style="margin-top:8px;"><strong>سایت‌های ممنوعه:</strong> ' + distHtml + '</div>';
+  } catch (err) {
+    document.getElementById("liveBadge").innerText = "● خطای ارتباط: " + err.message;
+  }
+}
+
+async function triggerTestCheckin() {
+  await fetch("/api/test_checkin", { method: "POST" });
+  refreshState();
+}
+
+async function answerCheckin(confirmed) {
+  if (!confirmed) {
+    document.getElementById("checkinModal").classList.remove("active");
+    document.getElementById("interrogationScreen").classList.add("active");
+    document.getElementById("intQuestion").innerText = "⏳ رخش در حال آماده کردن سوالات بازجویی است...";
+  }
+  await fetch("/api/checkin", { method: "POST", body: JSON.stringify({ confirmed: confirmed }) });
+  refreshState();
+}
+
+async function sendInterrogationReply() {
+  var reply = document.getElementById("intReply").value;
+  if (!reply) return;
+  document.getElementById("intQuestion").innerText = "⏳ رخش در حال تحلیل بهانه و پاسخ توست...";
+  await fetch("/api/interrogate_reply", { method: "POST", body: JSON.stringify({ reply: reply }) });
+  document.getElementById("intReply").value = "";
+  refreshState();
+}
+
+async function closeInterrogation() {
+  await fetch("/api/close_interrogation", { method: "POST" });
+  refreshState();
+}
+
+async function generateAutoPlan(feedback) {
+  var box = document.getElementById("draftBox");
+  box.style.display = "block";
+  document.getElementById("draftItems").innerText = "⏳ در حال طراحی هوشمند برنامه با Ollama...";
+  var res = await fetch("/api/auto_plan", {
+    method: "POST",
+    body: JSON.stringify({ scope: document.getElementById("autoScope").value, feedback: feedback })
+  });
+  var data = await res.json();
+  document.getElementById("draftItems").innerHTML = (data.plan || []).map(function(p) {
+    return "<div>• " + p.title + " (" + p.estimated_minutes + " دقیقه - مهلت " + p.deadline_days + " روز)</div>";
+  }).join("");
+}
+
+async function approveAutoPlan() {
+  await fetch("/api/approve_plan", {
+    method: "POST",
+    body: JSON.stringify({ scope: document.getElementById("autoScope").value })
+  });
+  document.getElementById("draftBox").style.display = "none";
+  refreshState();
+}
+
+async function runBossAudit() {
+  var box = document.getElementById("aiFeedbackBox");
+  box.style.display = "block";
+  box.innerText = "⏳ کارفرما در حال بررسی ددلاین‌ها و سرعت یادگیری توست...";
+  var res = await fetch("/api/boss_audit", { method: "POST" });
+  var data = await res.json();
+  box.innerText = data.message || "همه ددلاین‌ها تحت کنترل است!";
+}
+
+async function runNightlyVerdict() {
+  var box = document.getElementById("aiFeedbackBox");
+  box.style.display = "block";
+  box.innerText = "⏳ دادگاه آخر شب در حال بررسی عملکرد امروز...";
+  var res = await fetch("/api/review", { method: "POST" });
+  var data = await res.json();
+  box.innerText = (data.verdict || "") + String.fromCharCode(10, 10) + "📌 برنامه فردا خودکار به پلنر اضافه شد.";
+  refreshState();
+}
+
+async function addManualTask() {
+  var title = document.getElementById("tTitle").value;
+  if (!title) return;
+  await fetch("/api/tasks", {
+    method: "POST",
+    body: JSON.stringify({
+      title: title,
+      link: document.getElementById("tLink").value,
+      scope: document.getElementById("tScope").value,
+      days: document.getElementById("tDays").value
+    })
+  });
+  document.getElementById("tTitle").value = "";
+  document.getElementById("tLink").value = "";
+  refreshState();
+}
+
+async function completeTask(id) {
+  await fetch("/api/complete", { method: "POST", body: JSON.stringify({ id: id }) });
+  refreshState();
+}
+
+async function switchProfile() {
+  await fetch("/api/profile_switch", {
+    method: "POST",
+    body: JSON.stringify({ profile: document.getElementById("profSelect").value })
+  });
+  location.reload();
+}
+
+async function createProfile() {
+  await fetch("/api/profile_create", {
+    method: "POST",
+    body: JSON.stringify({
+      key: document.getElementById("pKey").value,
+      label: document.getElementById("pLabel").value,
+      goal: document.getElementById("pGoal").value,
+      personality: document.getElementById("pPers").value,
+      target: 240
+    })
+  });
+  location.reload();
+}
+
+async function modifyList(action, typeOverride, itemOverride) {
+  var list_type = typeOverride || document.getElementById("listType").value;
+  var item = itemOverride || document.getElementById("listItem").value;
+  if (!item) return;
+  await fetch("/api/list_modify", { method: "POST", body: JSON.stringify({ list_type: list_type, item: item, action: action }) });
+  document.getElementById("listItem").value = "";
+  refreshState();
+}
+
+async function buyItem(item) {
+  var res = await fetch("/api/pet_buy", { method: "POST", body: JSON.stringify({ item: item }) });
+  var d = await res.json();
+  alert(d.message);
+  refreshState();
+}
+
+async function uploadMediaFile(file) {
+  if (!file) return;
+  document.getElementById("mediaStatus").innerText = "⏳ در حال تبدیل صدا به متن و استخراج تسک‌ها...";
+  var buf = await file.arrayBuffer();
+  var res = await fetch("/api/upload_media", {
+    method: "POST",
+    headers: { "X-Filename": encodeURIComponent(file.name) },
+    body: buf
+  });
+  var d = await res.json();
+  document.getElementById("mediaStatus").innerText = d.ok ? ("✅ " + d.count + " تسک استخراج و ثبت شد!") : ("❌ خطا: " + d.error);
+  if (d.transcript) {
+    var pre = document.getElementById("transcriptOut");
+    pre.style.display = "block";
+    pre.innerText = d.transcript;
+  }
+  refreshState();
+}
+
+calcTimeMachine();
+refreshState();
+setInterval(refreshState, 4000);
+</script>
+</body>
+</html>

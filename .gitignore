@@ -1,0 +1,14 @@
+*.db
+*.db-wal
+*.db-shm
+*.log
+temp_uploads/
+init_rakhsh.py
+setup_step5.py
+upgrade_rakhsh_ui.py
+fix_rakhsh_ui.py
+upgrade_rakhsh_links.py
+__pycache__/
+*.py[cod]
+.venv/
+venv/
