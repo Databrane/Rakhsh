@@ -3,7 +3,11 @@
 # 🐎 Rakhsh | رخش
 ### Local-First AI Focus Guardian, Behavioral Coach & Adaptive Planner
 
-[![Python](https://shields.io)](https://python.org)
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![Ollama](https://img.shields.io/badge/Local_LLM-Ollama-000000?style=for-the-badge&logo=ollama&logoColor=white)](https://ollama.com)
+[![SQLite](https://img.shields.io/badge/Database-SQLite_WAL-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://sqlite.org)
+[![Whisper](https://img.shields.io/badge/ASR-Faster_Whisper-412991?style=for-the-badge)](https://github.com)
+[![License](https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge)](https://opensource.org)
 [![Ollama](https://shields.io)](https://ollama.com)
 [![SQLite](https://shields.io)](https://sqlite.org)
 [![Whisper](https://shields.io)](https://github.com)
