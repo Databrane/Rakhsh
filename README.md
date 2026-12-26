@@ -59,7 +59,7 @@ graph TD
 
 ### Setup
 ```bash
-git clone https://github.com
+git clone https://github.com/Databrane/Rakhsh.git
 cd Rakhsh
 pip install psutil faster-whisper
 python main.py
